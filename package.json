@@ -1,0 +1,56 @@
+{
+  "name": "malkari-market-replay",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Deterministic market replay, liquidity visualization and evidence-linked trade review",
+  "license": "MIT",
+  "author": "Sreenivasulu Malkari",
+  "main": "dist/malkari-replay.cjs",
+  "module": "dist/malkari-replay.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/malkari-replay.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/malkari-replay.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "docs",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md"
+  ],
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/malkarisreenivasulu/malkari-market-replay.git"
+  },
+  "homepage": "https://malkarisreenivasulu.github.io/malkari-market-replay/",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "site": "node scripts/site.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/test.mjs",
+    "test:browser": "node scripts/browser.mjs",
+    "test:package": "node scripts/package-smoke.mjs",
+    "scan": "node scripts/scan.mjs",
+    "prepack": "npm run build",
+    "test:server": "python3 -m unittest discover -s tests -p \"test_*.py\"",
+    "serve": "python3 scripts/serve.py",
+    "bench": "tsx scripts/bench.ts"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "tsx": "4.23.15",
+    "esbuild": "0.28.2",
+    "playwright": "1.58.2",
+    "prettier": "3.8.1"
+  }
+}

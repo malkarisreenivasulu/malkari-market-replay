@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Market Replay — Step-by-step guide</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css?v=0.1.0" />
+    <style>
+      .guide {
+        max-width: 1050px;
+        margin: auto;
+        padding: 50px 28px;
+      }
+      .guide header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 65px;
+      }
+      .guide h1 {
+        font-size: 52px;
+        max-width: 760px;
+        line-height: 1.1;
+        margin: 20px 0;
+      }
+      .guide .intro {
+        max-width: 680px;
+        font-size: 17px;
+      }
+      .guide img.hero {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        margin: 35px 0;
+      }
+      .guide section {
+        margin: 45px 0;
+        border-top: 1px solid var(--line);
+        padding-top: 30px;
+        scroll-margin-top: 25px;
+      }
+      .guide h2 {
+        font-size: 27px;
+        margin-bottom: 17px;
+      }
+      .guide h3 {
+        font-size: 17px;
+        margin: 25px 0 10px;
+      }
+      .guide p,
+      .guide li {
+        font-size: 15px;
+        line-height: 1.8;
+        color: var(--muted);
+      }
+      .guide li {
+        margin: 10px 0;
+      }
+      .guide code {
+        font-family: ui-monospace, monospace;
+        color: #c8e8dc;
+        font-size: 13px;
+      }
+      .guide pre {
+        padding: 22px;
+        background: #151f2a;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        overflow: auto;
+        line-height: 1.8;
+        margin: 20px 0;
+      }
+      .guide .links {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin: 25px 0;
+        font-size: 14px;
+      }
+      .guide .callout {
+        border-left: 3px solid var(--mint);
+        background: #172820;
+        padding: 20px;
+        margin: 23px 0;
+      }
+      .guide td,
+      .guide th {
+        padding: 15px;
+        font-size: 13px;
+        text-align: left;
+        white-space: normal;
+        font-family: inherit;
+      }
+      .guide .table-wrap {
+        overflow: auto;
+      }
+      @media (max-width: 640px) {
+        .guide {
+          padding: 30px 18px;
+        }
+        .guide h1 {
+          font-size: 38px;
+        }
+        .guide header {
+          margin-bottom: 40px;
+        }
+        .guide .intro {
+          font-size: 15px;
+        }
+        .guide .brand > span {
+          font-size: 23px;
+        }
+        .guide h2 {
+          font-size: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="guide">
+      <header>
+        <a href="index.html" class="brand"
+          ><img src="mark.svg" width="40" height="40" alt="" /><span
+            >malkari<b>MARKET REPLAY</b></span
+          ></a
+        ><a href="https://github.com/malkarisreenivasulu/malkari-market-replay"
+          >GitHub</a
+        >
+      </header>
+      <span class="eyebrow">THE OPEN-SOURCE MARKET FLIGHT RECORDER</span>
+      <h1>From recording<br />to a better review.</h1>
+      <p class="intro">
+        A complete guide to replaying market evidence, practicing decisions
+        without hindsight, importing recordings and adding optional local AI.
+      </p>
+      <div class="links">
+        <a href="index.html">Open replay studio</a
+        ><a href="#quickstart">Run locally</a
+        ><a href="#recording">Import a session</a><a href="#ai">Local AI</a
+        ><a href="#developers">Build with the SDK</a>
+      </div>
+      <img
+        class="hero"
+        src="shots/workspace.png"
+        alt="Actual replay workspace showing synthetic liquidity, recorded trades and observations"
+      />
+      <div class="callout">
+        <p>
+          All public sessions are synthetic. The software observes and replays;
+          it does not submit orders, prove market causation or forecast returns.
+        </p>
+      </div>
+      <section id="quickstart">
+        <h2>Run your own workspace</h2>
+        <p>Use Node 22/24 and Python 3.10+.</p>
+        <pre><code>git clone https://github.com/malkarisreenivasulu/malkari-market-replay.git
+cd malkari-market-replay
+npm ci
+npm run site
+python3 scripts/serve.py</code></pre>
+        <p>
+          Open <a href="http://127.0.0.1:4173">http://127.0.0.1:4173</a>. Stop
+          with Ctrl+C. No model or broker key is required for replay.
+        </p>
+        <p>
+          For the prebuilt
+          <a
+            href="https://github.com/malkarisreenivasulu/malkari-market-replay/releases"
+            >release ZIP</a
+          >, extract it, enter its <code>malkari-market-replay</code> folder and
+          run <code>python3 -m http.server 4173</code>. That static server does
+          not provide the optional AI endpoint.
+        </p>
+      </section>
+      <section>
+        <h2>Inspect a recorded trade</h2>
+        <ol>
+          <li>
+            Choose a synthetic recording. The default cursor starts 180 seconds
+            into it.
+          </li>
+          <li>
+            Use Play, the timestamp slider or event-step buttons. All panels use
+            the same cursor.
+          </li>
+          <li>
+            Toggle heatmap, VWAP, EMA, Supertrend and volume profile. Select 1-,
+            5- or 10-second bars. Scroll over the chart to zoom; hover to
+            inspect price/time.
+          </li>
+          <li>
+            Click an evidence observation to inspect its timestamp. The source
+            IDs identify the snapshots that triggered it.
+          </li>
+          <li>
+            Use Pin reference to compare price, cumulative-delta change and
+            spread as you advance. Add personal timestamped bookmarks.
+          </li>
+          <li>
+            Open Trade review. Entry and exit information appears only after its
+            recorded timestamp. P&amp;L is gross and excludes fees/taxes.
+          </li>
+        </ol>
+        <p>
+          Keyboard: Space toggles playback; left/right arrows step through
+          distinct recorded timestamps. Inputs and dialogs keep their normal
+          keyboard behavior.
+        </p>
+      </section>
+      <section>
+        <h2>Train without the outcome</h2>
+        <ol>
+          <li>
+            Click Start no-hindsight training. The cursor freezes just before
+            the first recorded entry.
+          </li>
+          <li>
+            Inspect the visible market. The replay cannot advance through the
+            controls until you commit.
+          </li>
+          <li>
+            Click Record my decision. Choose wait, skip or take the planned
+            entry, and explain your reasoning.
+          </li>
+          <li>
+            Commit to reveal the recorded outcome. Review your reasoning
+            alongside what actually appears in the recording.
+          </li>
+        </ol>
+        <p>
+          The exercise lives in memory and is included in explicit review
+          exports. This is not an anti-cheating environment: the full recording
+          already exists on your device.
+        </p>
+      </section>
+      <section id="recording">
+        <h2>Bring a recording</h2>
+        <p>
+          Import session accepts one version 1 JSON recording. Validation
+          completes before replacing the current recording. A rejected file
+          leaves the prior session intact.
+        </p>
+        <div class="links">
+          <a href="samples/breakout.json" download>Breakout template</a
+          ><a href="samples/recovery.json" download>Recovery template</a
+          ><a href="samples/discontinuity.json" download>Gap template</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Input</th>
+                <th>Meaning</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>book</td>
+                <td>
+                  Complete best-first bid/ask snapshots, at most 50 levels per
+                  side. No native delta reconstruction.
+                </td>
+              </tr>
+              <tr>
+                <td>trade</td>
+                <td>
+                  Recorded execution price, size and supplied buy/sell/unknown
+                  aggressor classification.
+                </td>
+              </tr>
+              <tr>
+                <td>gap</td>
+                <td>
+                  Known capture discontinuity. Depth stays unavailable until the
+                  next snapshot.
+                </td>
+              </tr>
+              <tr>
+                <td>journal</td>
+                <td>
+                  Optional recorded fills, planned stop and reasoning. Exit
+                  price/time must be supplied together.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Limits: 30 MB file, 200,000 events, 500 journal rows, 24 hours, one
+          instrument, INR. Timestamps are UTC epoch milliseconds; the UI
+          displays IST. Unknown aggressors stay unknown. Books older than 2
+          seconds are unavailable.
+        </p>
+        <p>
+          See the
+          <a
+            href="https://github.com/malkarisreenivasulu/malkari-market-replay/blob/main/docs/RECORDING_FORMAT.md"
+            >complete recording contract</a
+          >. XTS/Jainam native capture adapters are future work. A quote feed
+          cannot recreate missing depth or trade prints.
+        </p>
+      </section>
+      <section id="ai">
+        <h2>Add an optional local AI debrief</h2>
+        <p>
+          The evidence inspector works deterministically. The separate AI button
+          calls a model only when requested. The public GitHub Pages site cannot
+          host the model proxy.
+        </p>
+        <ol>
+          <li>
+            Install <a href="https://ollama.com/download">Ollama</a> separately.
+            Choose a genuinely local model suitable for your hardware and review
+            its license.
+          </li>
+          <li>
+            Start Ollama and install your model. The example/default is
+            <code>qwen3:8b</code>; downloading weights may require several GB.
+          </li>
+          <li>
+            Run the source checkout with <code>python3 scripts/serve.py</code>.
+            Click Generate AI review after observations appear.
+          </li>
+        </ol>
+        <pre><code>ollama pull qwen3:8b
+python3 scripts/serve.py
+
+# To select another installed model:
+MALKARI_OLLAMA_MODEL=your-installed-model python3 scripts/serve.py</code></pre>
+        <p>
+          The proxy forwards only symbol, cutoff and whitelisted observations to
+          loopback Ollama. Raw trade plans and bookmarks are excluded. A
+          cloud-backed model configured in your runtime may change where
+          processing happens.
+        </p>
+        <p>
+          Every finding must cite known evidence IDs. Invalid references,
+          malformed responses and unavailable models fail visibly. Valid IDs do
+          not prove the explanation is correct. Check the actual events.
+          Automated tests use controlled model responses, not certified
+          financial reasoning.
+        </p>
+        <p>
+          <a
+            href="https://github.com/malkarisreenivasulu/malkari-market-replay/blob/main/docs/AI.md"
+            >AI setup and failure paths</a
+          >
+        </p>
+      </section>
+      <section id="developers">
+        <h2>Embed the original replay engine</h2>
+        <pre><code>npm install https://github.com/malkarisreenivasulu/malkari-market-replay/releases/download/v0.1.0/malkari-market-replay-0.1.0.tgz</code></pre>
+        <p>GitHub release package; not published to the npm registry.</p>
+        <pre><code>import { ReplayEngine, parseSessionJSON, reviewPacket }
+  from 'malkari-market-replay';
+
+const session = parseSessionJSON(recordingText);
+const engine = new ReplayEngine(session);
+const frame = engine.frame(engine.start + 60_000, 5_000);
+const packet = reviewPacket(session, frame);</code></pre>
+        <p>
+          ESM, CommonJS, browser global and TypeScript declarations are
+          provided. No runtime dependencies. The SDK can power your own renderer
+          or review workflow.
+        </p>
+        <div class="links">
+          <a
+            href="https://github.com/malkarisreenivasulu/malkari-market-replay/blob/main/docs/API.md"
+            >API reference</a
+          ><a
+            href="https://github.com/malkarisreenivasulu/malkari-market-replay/blob/main/docs/METHODOLOGY.md"
+            >Calculation conventions</a
+          ><a
+            href="https://github.com/malkarisreenivasulu/malkari-market-replay/blob/main/docs/TESTING.md"
+            >Tests</a
+          >
+        </div>
+      </section>
+      <section>
+        <h2>Keep the limitations visible</h2>
+        <p>
+          Sampled depth is not order-level exchange reconstruction. Unrecorded
+          changes, hidden liquidity, queue position and intent are unavailable.
+          Indicator warmups and partial bars are explicit. Session imports and
+          notes remain in memory; reloading discards them. Explicit review,
+          evidence and image downloads can contain sensitive information.
+        </p>
+        <p>
+          MIT licenses the software, not market-data redistribution. Use
+          synthetic or permissioned recordings in public demos. Do not commit
+          private feeds or broker credentials.
+        </p>
+      </section>
+      <footer>
+        <span>MIT © 2026 Sreenivasulu Malkari</span
+        ><a href="index.html">Open replay studio</a>
+      </footer>
+    </main>
+  </body>
+</html>

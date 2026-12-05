@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Malkari Market Replay — Rewind. Inspect. Improve.</title>
+    <meta
+      name="description"
+      content="An open-source market flight recorder. Replay liquidity, inspect recorded trades and train without hindsight. Browser-local synthetic demo."
+    />
+    <meta
+      property="og:image"
+      content="https://malkarisreenivasulu.github.io/malkari-market-replay/shots/workspace.png"
+    />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css?v=0.1.0" />
+    <script src="lib/malkari-replay.browser.js?v=0.1.0"></script>
+    <script type="module" src="app.js?v=0.1.0"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#replay"
+        ><img src="mark.svg" alt="" width="38" height="38" /><span
+          >malkari <b>MARKET REPLAY</b></span
+        ></a
+      >
+      <nav aria-label="Workspace">
+        <a href="#replay" class="active">Replay studio</a
+        ><a href="#review">Trade review</a><a href="#training">Training lab</a
+        ><a href="#integrity">Data integrity</a>
+      </nav>
+      <div class="top-actions">
+        <a href="guide.html" class="quiet">Guide</a
+        ><button id="import-open">Import session</button
+        ><button id="export" class="primary">Export review</button>
+      </div>
+    </header>
+    <main>
+      <div class="workspace-heading">
+        <div>
+          <div class="eyebrow">
+            THE MARKET FLIGHT RECORDER <span>v0.1.0 / OPEN SOURCE</span>
+          </div>
+          <h1>
+            Every trade has a story.<br class="mobile-break" />
+            Rewind yours.
+          </h1>
+          <p>
+            Replay the evidence. Review the decision. Keep the future hidden.
+          </p>
+        </div>
+        <div class="session-select">
+          <label for="session">RECORDING</label
+          ><select id="session"></select
+          ><span id="source-badge" class="badge">SYNTHETIC SESSION</span>
+        </div>
+      </div>
+      <div id="training-banner" hidden></div>
+      <div id="stats" class="stats"></div>
+      <div id="page" data-route="replay">
+        <section class="studio">
+          <div class="chart-panel panel">
+            <div class="panel-heading">
+              <div class="instrument">
+                <span class="symbol-mark">M</span>
+                <div>
+                  <strong id="symbol">DEMO · NSE</strong
+                  ><span id="recording-label"
+                    >30 Nov 2026 · Synthetic recording</span
+                  >
+                </div>
+                <b id="chart-price"></b>
+              </div>
+              <div class="chart-actions">
+                <select id="interval" aria-label="Candle interval">
+                  <option value="5000">5 seconds</option>
+                  <option value="10000">10 seconds</option>
+                  <option value="1000">1 second</option></select
+                ><button id="pin-reference">Pin reference</button
+                ><button id="note-open">Bookmark</button
+                ><button id="reset-zoom" title="Reset visible range">Fit</button
+                ><button id="capture" title="Download actual chart PNG">
+                  Snapshot
+                </button>
+              </div>
+            </div>
+            <div class="study-toolbar">
+              <label
+                ><input id="heat" type="checkbox" checked /> Liquidity</label
+              ><label><input id="vwap" type="checkbox" checked /> VWAP</label
+              ><label><input id="ema" type="checkbox" checked /> EMA 20</label
+              ><label
+                ><input id="supertrend" type="checkbox" /> Supertrend</label
+              ><label
+                ><input id="profile" type="checkbox" checked /> Volume
+                profile</label
+              ><span class="toolbar-hint"
+                >Scroll to zoom · hover to inspect</span
+              >
+            </div>
+            <div class="chart-wrap">
+              <canvas
+                id="chart"
+                aria-label="Recorded trades, candlesticks, liquidity heatmap and volume profile"
+                role="img"
+              ></canvas>
+              <div id="crosshair-label" hidden></div>
+              <div class="chart-watermark">MALKARI <span>REPLAY</span></div>
+            </div>
+            <div class="study-readout" id="study-readout"></div>
+            <div class="chart-foot">
+              <span
+                ><i class="legend-mint"></i> Buy-aggressor volume
+                <i class="legend-red"></i> Sell-aggressor volume
+                <i class="legend-grey"></i> Unknown</span
+              ><span id="chart-status"
+                >Only recorded events up to the cursor</span
+              >
+            </div>
+          </div>
+          <aside class="inspector panel">
+            <div class="inspector-heading">
+              <span class="eyebrow">EVIDENCE INSPECTOR</span>
+              <h2>What changed?</h2>
+              <p>Measured observations, linked to the recording.</p>
+            </div>
+            <div id="observations"></div>
+            <div class="ai-box">
+              <div>
+                <span class="ai-star">✧</span><strong>Local AI debrief</strong
+                ><span class="badge subtle">OPTIONAL</span>
+              </div>
+              <p>
+                Ask a local model to explain the visible evidence. Nothing runs
+                automatically.
+              </p>
+              <button id="ai-review">Generate AI review</button
+              ><button id="ai-packet" class="text-button">
+                Download evidence packet
+              </button>
+              <div id="ai-result" aria-live="polite"></div>
+            </div>
+          </aside>
+        </section>
+        <section class="playback panel">
+          <div class="playback-main">
+            <div class="transport">
+              <button id="start" aria-label="Go to beginning">|◀</button
+              ><button id="back" aria-label="Previous recorded event">‹</button
+              ><button
+                id="play"
+                class="play-button"
+                aria-label="Play recording"
+              >
+                ▶</button
+              ><button id="next" aria-label="Next recorded event">›</button
+              ><select id="speed" aria-label="Playback speed">
+                <option value="1">1×</option>
+                <option value="5" selected>5×</option>
+                <option value="20">20×</option>
+                <option value="60">60×</option>
+              </select>
+            </div>
+            <div class="timeline">
+              <div class="timeline-labels">
+                <strong id="clock"></strong><span id="range-label"></span>
+              </div>
+              <input
+                type="range"
+                id="scrub"
+                min="0"
+                max="1000"
+                value="0"
+                aria-label="Replay cursor"
+              />
+              <div class="timeline-ticks">
+                <span>SESSION START</span
+                ><span id="timeline-note">ONE CLOCK · ALL PANELS</span
+                ><span id="end-label">SESSION END</span>
+              </div>
+            </div>
+            <button id="jump-entry" class="jump">Inspect entry</button>
+          </div>
+          <div class="playback-foot">
+            <span
+              ><kbd>Space</kbd> play / pause <kbd>←</kbd><kbd>→</kbd> event
+              step</span
+            ><span>Recorded market data · no order execution</span>
+          </div>
+        </section>
+        <section id="notebook" class="panel notebook"></section>
+        <section class="lower-grid">
+          <div class="panel orderbook">
+            <div class="small-heading">
+              <h2>Order book</h2>
+              <span id="book-state" class="badge subtle"></span>
+            </div>
+            <div id="depth"></div>
+          </div>
+          <div class="panel footprint">
+            <div class="small-heading">
+              <h2>Footprint</h2>
+              <span class="caption">Current bar · recorded aggressors</span>
+            </div>
+            <div id="footprint"></div>
+          </div>
+          <div class="panel tape">
+            <div class="small-heading">
+              <h2>Time & sales</h2>
+              <span class="caption">Latest 12 events</span>
+            </div>
+            <div id="tape"></div>
+          </div>
+        </section>
+        <section id="route-detail"></section>
+        <section class="training-promo">
+          <div>
+            <span class="eyebrow">A BETTER WAY TO REVIEW</span>
+            <h2>Make the decision.<br />Then reveal the outcome.</h2>
+            <p>
+              Freeze the recording before entry. Commit your reasoning before
+              seeing what happened next.
+            </p>
+          </div>
+          <button id="train" class="primary">
+            Start no-hindsight training
+          </button>
+          <div class="training-visual">
+            <span>OBSERVE</span><i></i><span>COMMIT</span><i></i
+            ><span>REVEAL</span>
+          </div>
+        </section>
+      </div>
+      <footer>
+        <span
+          ><img src="mark.svg" width="22" height="22" alt="" /> Original
+          open-source software by Sreenivasulu Malkari</span
+        >
+        <div>
+          <a href="https://github.com/malkarisreenivasulu/malkari-market-replay"
+            >GitHub</a
+          ><a href="guide.html">Documentation</a><span>MIT LICENSE</span>
+        </div>
+        <p id="boundary">
+          Synthetic recording. Market observations do not establish causation or
+          predict returns. Imported recordings remain in this browser tab.
+        </p>
+      </footer>
+    </main>
+    <dialog id="import-dialog">
+      <form method="dialog">
+        <button class="dialog-close" aria-label="Close import">×</button>
+      </form>
+      <span class="eyebrow">BRING YOUR RECORDING</span>
+      <h2>One session. A complete replay.</h2>
+      <p>
+        Import a version 1 session JSON with ordered events and optional
+        recorded trades. Files are validated in browser memory.
+      </p>
+      <label class="file-label"
+        >Select session JSON<input
+          type="file"
+          id="import-file"
+          accept=".json,application/json"
+      /></label>
+      <p id="import-error" class="error" role="alert"></p>
+      <a href="samples/breakout.json" download
+        >Download a synthetic session template</a
+      >
+      <p class="caption">
+        Maximum 30 MB · 200,000 events · INR · one instrument · 24 hours. No
+        broker connection is included.
+      </p>
+    </dialog>
+    <dialog id="training-dialog">
+      <form method="dialog">
+        <button class="dialog-close" aria-label="Close decision">×</button>
+      </form>
+      <span class="eyebrow">DECISION BEFORE OUTCOME</span>
+      <h2>What would you do here?</h2>
+      <p>
+        The recording is frozen immediately before the recorded entry. Review
+        the visible evidence, then commit your decision.
+      </p>
+      <label
+        >Decision<select id="decision">
+          <option value="wait">Wait for more information</option>
+          <option value="skip">Skip this setup</option>
+          <option value="enter">Take the planned entry</option>
+        </select></label
+      ><label
+        >Your reasoning<textarea
+          id="reason"
+          rows="4"
+          maxlength="2000"
+          placeholder="What evidence supports your decision? What would invalidate it?"
+        ></textarea></label
+      ><button id="commit" class="primary">Commit decision and reveal</button>
+      <p id="decision-error" class="error" role="alert"></p>
+      <p class="caption">
+        A training exercise, not an execution instruction. No trade is
+        submitted.
+      </p>
+    </dialog>
+    <dialog id="note-dialog">
+      <form method="dialog">
+        <button class="dialog-close" aria-label="Close bookmark">×</button>
+      </form>
+      <span class="eyebrow">YOUR REPLAY NOTEBOOK</span>
+      <h2>Mark this moment.</h2>
+      <p id="note-time"></p>
+      <label
+        >Your observation<textarea
+          id="note-text"
+          rows="3"
+          maxlength="1000"
+          placeholder="What did you observe? What needs checking?"
+        ></textarea></label
+      ><button id="note-save" class="primary">Save bookmark</button>
+      <p id="note-error" class="error" role="alert"></p>
+    </dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>
