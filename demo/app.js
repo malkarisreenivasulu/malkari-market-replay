@@ -343,6 +343,14 @@ function draw() {
   c.scale(dpr, dpr);
   c.fillStyle = "#10161e";
   c.fillRect(0, 0, w, h);
+  if (!frame.bars.length) {
+    c.fillStyle = "#94a3b6";
+    c.font = "14px sans-serif";
+    c.textAlign = "center";
+    c.fillText("No recorded trades at this cursor", w / 2, h / 2);
+    chartGeometry = null;
+    return;
+  }
   const left = 15,
     right = w > 600 ? 83 : 57,
     top = 24,

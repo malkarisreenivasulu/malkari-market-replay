@@ -31,6 +31,10 @@ try {
     await page.evaluate(() => marketReplay.frame.observations.length >= 2),
   );
   const initial = await page.evaluate(() => marketReplay.cursor);
+  await page.locator("#start").click();
+  assert.equal(await page.evaluate(() => marketReplay.frame.volume), 0);
+  assert.equal(await page.locator("#chart-price").innerText(), "—");
+  await page.evaluate((t) => marketReplay.seek(t), initial);
   await page.locator("#next").click();
   assert.ok((await page.evaluate(() => marketReplay.cursor)) > initial);
   await page.locator("#back").click();
